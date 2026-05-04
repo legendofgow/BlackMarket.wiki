@@ -1,5 +1,3 @@
-# ☠ BlackMarket — Plugin Wiki
-
 > **Author:** legendofgow | **Website:** FuriaPolska.pl | **Version:** 1.0.0 | **MC:** 1.21.1 | **Java:** 21
 
 ---
