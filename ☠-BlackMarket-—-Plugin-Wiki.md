@@ -1,3 +1,4 @@
+# ☠ BlackMarket — Plugin Wiki
 
 > **Author:** legendofgow | **Server:** FuriaPolska.pl | **Version:** 1.0.0
 
@@ -14,17 +15,18 @@
 7. [Language Files](#language-files)
 8. [Adding / Editing Crates](#adding--editing-crates)
 9. [Loot Pools & Enchants](#loot-pools--enchants)
-10. [Sounds](#sounds)
-11. [Black Pearl Currency](#black-pearl-currency)
-12. [FAQ](#faq)
+10. [Command Rewards](#command-rewards)
+11. [Sounds](#sounds)
+12. [Black Pearl Currency](#black-pearl-currency)
+13. [FAQ](#faq)
 
 ---
 
 ## Overview
 
-BlackMarket is a pirate-themed crate plugin where players spend either **Black Pearls** (a custom item) or **Vault money** to open crates and receive randomly enchanted weapons, armor, tools, and special items.
+BlackMarket is a pirate-themed shop plugin where players spend either **Black Pearls** (a custom item) or **Vault money** to open crates and receive randomly enchanted weapons, armor, tools, special items — or any custom reward executed via a console command.
 
-**Flow:** `/crate` → Main GUI → Click crate → Confirm purchase → Spinning animation → Receive item
+**Flow:** `/crate` → Main GUI → Click crate → Confirm purchase → Spinning animation → Receive item or command reward
 
 ---
 
@@ -37,16 +39,17 @@ BlackMarket is a pirate-themed crate plugin where players spend either **Black P
 | **Server software** | Paper, Spigot, Purpur |
 | **Vault** | 1.7+ *(optional, only for Vault payment mode)* |
 | **Economy plugins** | EssentialsX, CMI, iConomy, and any other Vault-compatible plugin |
+| **Custom item plugins** | Oraxen, MMOItems, ItemsAdder, and any plugin with console commands |
 
 ### Version notes
 
 - **1.18 – 1.20.x** — fully supported, Java 17 or higher required
 - **1.21.x** — fully supported, Java 21 required
-- **26.x (2026 format)** — not yet supported; Paper does not yet have a stable build for this version. Support will be added once Paper releases a stable 26.x build.
+- **26.x (2026 format)** — not yet supported; support will be added once Paper releases a stable 26.x build
 
-> ⚠️ **Spigot users:** The plugin works on Spigot, but Paper is strongly recommended for better performance and compatibility.
+> ⚠️ Paper is strongly recommended over Spigot for better performance and compatibility.
 
-> ⚠️ **Forks:** Purpur and other Paper-based forks are supported. Forks based on Spigot only (e.g. Mohist, Magma) are not officially tested.
+> ⚠️ Purpur and other Paper-based forks are supported. Spigot-only forks (Mohist, Magma) are not officially tested.
 
 ---
 
@@ -90,7 +93,7 @@ BlackMarket is a pirate-themed crate plugin where players spend either **Black P
 /lp group admin permission set blackmarket.admin true
 ```
 
-> **Note:** `/crate give` only works in **Pearl mode**. In Vault mode, give money using your economy plugin's commands (e.g. `/eco give <player> <amount>` in EssentialsX).
+> **Note:** `/crate give` only works in **Pearl mode**. In Vault mode, give money using your economy plugin's commands.
 
 ---
 
@@ -129,7 +132,7 @@ black-pearl:
   custom-model-data: 9001
 ```
 
-Only relevant in `pearls` mode. The `custom-model-data` ID distinguishes the Black Pearl from a regular Ender Pearl. **Do not change** unless you have a resource pack using a different ID. The name and lore are defined in your language file.
+Only relevant in `pearls` mode. The `custom-model-data` ID distinguishes the Black Pearl from a regular Ender Pearl. Change it to match your resource pack if needed. The name and lore are defined in your language file.
 
 ---
 
@@ -155,7 +158,6 @@ confirm-gui:
 Inventory slot numbers (0–26) in the 3-row confirmation window.
 
 ```
-Slot layout (3 rows × 9 columns):
 [ 0][ 1][ 2][ 3][ 4][ 5][ 6][ 7][ 8]
 [ 9][10][11][12][13][14][15][16][17]
 [18][19][20][21][22][23][24][25][26]
@@ -184,7 +186,7 @@ Slot layout (3 rows × 9 columns):
 
 ### Switching modes
 
-Simply change `payment.mode` in `config.yml` and run `/crate reload`. The GUI, confirm window, and all messages update automatically.
+Change `payment.mode` in `config.yml` and run `/crate reload`. The GUI, confirm window, and all messages update automatically.
 
 ---
 
@@ -227,7 +229,7 @@ Located in `plugins/BlackMarket/lang/`. Set the active language in `config.yml` 
 | `no-permission` | No permission message | — |
 | `not-enough-pearls` | Not enough Black Pearls (pearl mode) | `%cost%` |
 | `not-enough-money` | Not enough money (vault mode) | `%cost%`, `%balance%` |
-| `purchase-success` | Item received message | `%item%`, `%crate%` |
+| `purchase-success` | Item or reward received message | `%item%`, `%crate%` |
 | `give-success` | Admin give confirmation | `%amount%`, `%player%` |
 | `reload-success` | Reload confirmation | — |
 | `player-not-found` | Player not online | — |
@@ -261,10 +263,6 @@ Located in `plugins/BlackMarket/lang/`. Set the active language in `config.yml` 
 
 ### Color codes
 
-```yaml
-prefix: "&#2d1b69☠ &5&lBlack Market &8» &f"
-```
-
 | Format | Result |
 |---|---|
 | `&a` – `&f` | Standard Minecraft colors |
@@ -292,7 +290,7 @@ crates:
       - "&7Click to buy!"
 ```
 
-> `%cost%` → replaced with `cost` value  
+> `%cost%` → replaced with `cost` value
 > `%vault-cost%` → replaced with `vault-cost` value
 
 ### Main GUI slot layout
@@ -311,21 +309,25 @@ Default crate slots: `11, 12, 13, 14, 15`
 
 Each crate has a matching loot pool under `loot-pools:`. The ID must match the crate ID exactly.
 
+BlackMarket supports two types of loot entries: **standard items** with random enchants, and **command rewards** that execute any console command.
+
+### Standard item entry
+
 ```yaml
 loot-pools:
   my_crate:
     items:
-      - type: WEAPON
-        weight: 30
+      - type: WEAPON      # WEAPON, ARMOR, TOOL, SPECIAL
+        weight: 30        # Relative chance
         material: DIAMOND_SWORD
     enchants:
       SHARPNESS:
-        chance: 80
+        chance: 80        # 0-100% probability this enchant appears
         min-level: 1
         max-level: 4
 ```
 
-### Item types
+### Item types and compatible enchants
 
 | Type | Examples | Compatible enchants |
 |---|---|---|
@@ -337,7 +339,7 @@ loot-pools:
 
 ### How weight works
 
-Weights are relative. Items with `weight: 80` out of a total of `100` appear 80% of the time.
+Weights are relative. If three items have weights `50`, `30`, `20` — the total is `100`, so chances are 50%, 30%, 20%. Standard items and command rewards share the same weight pool.
 
 ### All supported enchant names
 
@@ -348,6 +350,87 @@ BLAST_PROTECTION, PROJECTILE_PROTECTION, THORNS, FEATHER_FALLING,
 AQUA_AFFINITY, RESPIRATION, EFFICIENCY, FORTUNE, SILK_TOUCH,
 UNBREAKING, MENDING, POWER, PUNCH, FLAME, INFINITY
 ```
+
+---
+
+## Command Rewards
+
+Command rewards let you add **any custom item or reward** to a loot pool by executing a console command when the player wins. This makes BlackMarket compatible with plugins like **Oraxen**, **MMOItems**, **ItemsAdder**, **EssentialsX**, and any other plugin that has console commands.
+
+### Configuration
+
+```yaml
+- type: COMMAND
+  weight: 5
+  command: "oraxen give %player% ruby_sword 1"
+  display-name: "&#c42119Ruby Sword"
+  material: IRON_SWORD
+```
+
+| Field | Required | Description |
+|---|---|---|
+| `type` | ✅ | Must be `COMMAND` |
+| `weight` | ✅ | Chance weight, same as normal items |
+| `command` | ✅ | Console command to run. `%player%` is replaced with the player's name |
+| `display-name` | ✅ | Name shown in the animation GUI and in the chat reward message. Supports color codes and hex colors |
+| `material` | ✅ | Icon displayed during the animation GUI spin. Any valid Minecraft material |
+
+### Plugin examples
+
+**Oraxen:**
+```yaml
+- type: COMMAND
+  weight: 5
+  command: "oraxen give %player% ruby_sword 1"
+  display-name: "&#c42119Ruby Sword"
+  material: IRON_SWORD
+```
+
+**MMOItems:**
+```yaml
+- type: COMMAND
+  weight: 5
+  command: "mmoitems give %player% SWORD EXCALIBUR"
+  display-name: "&6Excalibur"
+  material: GOLDEN_SWORD
+```
+
+**ItemsAdder:**
+```yaml
+- type: COMMAND
+  weight: 5
+  command: "iagive %player% namespace:item_id 1"
+  display-name: "&bCustom Item"
+  material: DIAMOND
+```
+
+**EssentialsX (give items):**
+```yaml
+- type: COMMAND
+  weight: 10
+  command: "give %player% diamond 5"
+  display-name: "&b5x Diamond"
+  material: DIAMOND
+```
+
+**Economy reward (coins, shards, etc.):**
+```yaml
+- type: COMMAND
+  weight: 15
+  command: "eco give %player% coins 500"
+  display-name: "&6500 Coins"
+  material: GOLD_NUGGET
+```
+
+**Multiple commands** — not natively supported, but you can use a plugin like **DeluxeMenus** or **CommandTimer** to chain commands, or create a custom alias with your server's command alias plugin.
+
+### How it works
+
+1. Player wins a command reward in the spin animation.
+2. The plugin shows the `display-name` and `material` icon in the result GUI.
+3. After the animation, the command is executed by the **console** (full permissions).
+4. `%player%` in the command is replaced with the winning player's username.
+5. The player receives a chat message showing the `display-name` of their reward.
 
 ---
 
@@ -371,6 +454,8 @@ sounds:
 | `animation-result` | When the result appears |
 | `not-enough` | Player cannot afford the crate |
 
+Set `enabled: false` to disable any sound individually.
+
 Full list of sound names: [Minecraft Wiki — Sounds](https://minecraft.wiki/w/Sounds.json)
 
 ---
@@ -387,32 +472,35 @@ The Black Pearl is a custom **Ender Pearl** identified by `CustomModelData`. Onl
 
 ### Using a resource pack
 
-If you want the Black Pearl to look unique, create a resource pack that overrides the model for `custom_model_data: 9001`. Set the same ID in both your pack and `config.yml`.
+Create a resource pack that overrides the model for `custom_model_data: 9001`. Set the same ID in both your pack and `config.yml` under `black-pearl.custom-model-data`.
 
 ---
 
 ## FAQ
 
 **Q: Which Minecraft versions are supported?**
-Minecraft Java Edition 1.18 through 1.21.x. Java 17 is the minimum required version. For 1.21.x servers, Java 21 is required.
+Minecraft Java Edition 1.18 through 1.21.x. Java 17 minimum, Java 21 required for 1.21.x.
 
 **Q: Will it work on 26.x (the new 2026 version format)?**
-Not yet. Support will be added once Paper releases a stable build for 26.x. The plugin uses only standard Bukkit/Paper API with no NMS, so porting will be straightforward.
+Not yet. Support will be added once Paper releases a stable build for 26.x.
+
+**Q: Can I use Oraxen / MMOItems / ItemsAdder items as rewards?**
+Yes. Use `type: COMMAND` in the loot pool and put the plugin's give command in the `command` field. Any plugin with a console give command is supported.
+
+**Q: Can I mix standard items and command rewards in the same crate?**
+Yes. Standard items and command rewards can coexist in the same loot pool with their own weights.
+
+**Q: Can I run multiple commands for one reward?**
+Not directly in one entry. Use a command chaining plugin or create a command alias on your server.
 
 **Q: Can I switch payment mode without restarting?**
 Yes. Change `payment.mode` in `config.yml` and run `/crate reload`.
 
-**Q: Can I have some crates paid with pearls and others with Vault?**
-Not in this version. The payment mode applies globally to all crates.
-
-**Q: What economy plugins work with Vault mode?**
-Any Vault-compatible economy plugin: EssentialsX, CMI, iConomy, etc.
-
 **Q: Can I add more crates?**
 Yes. Add a new entry under `crates:` and a matching entry under `loot-pools:` with the same ID, then run `/crate reload`.
 
-**Q: What happens if a player's inventory is full?**
-The item is dropped at their feet.
+**Q: What happens if a player's inventory is full when receiving a standard item?**
+The item is dropped at their feet. Command rewards are unaffected by inventory space.
 
 **Q: Do I need to restart after changes?**
 No. `/crate reload` reloads `config.yml` and the active language file.
