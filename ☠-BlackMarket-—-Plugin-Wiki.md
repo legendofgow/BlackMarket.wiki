@@ -1,5 +1,3 @@
-# ☠ BlackMarket — Plugin Wiki
-
 > **Author:** legendofgow | **Version:** 1.0.0
 
 ---
