@@ -1,6 +1,6 @@
 # ☠ BlackMarket — Plugin Wiki
 
-> **Author:** legendofgow | **Server:** FuriaPolska.pl | **Version:** 1.0.0
+> **Author:** legendofgow | **Version:** 1.0.0
 
 ---
 
@@ -489,4 +489,4 @@ No. `/crate reload` reloads `config.yml` and the active language file.
 
 ---
 
-*BlackMarket © legendofgow — FuriaPolska.pl*
+*BlackMarket © legendofgow*
